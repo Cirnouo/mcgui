@@ -1,6 +1,7 @@
 package ai.resourcepack.ui.framework;
 
 import ai.resourcepack.ui.chat.Messages;
+import ai.resourcepack.ui.framework.net.ClientVersion;
 import ai.resourcepack.ui.framework.platform.Bedrock;
 import ai.resourcepack.ui.framework.platform.Platform;
 import ai.resourcepack.ui.framework.api.Canvas;
@@ -419,6 +420,7 @@ public final class Framework implements UIFramework, Listener {
         // Geyser tells the server a required pack loaded when it did not (a Bedrock game cannot load one), so a Bedrock
         // player is refused here whatever the pack says, before anything about them changes.
         if (Bedrock.is(player)) throw new IllegalStateException(Messages.get("players.bedrock"));
+        if (!hasPack(player) && !ClientVersion.loadsPack(player)) throw new IllegalStateException(Messages.get("players.game-too-old"));
         if (!hasPack(player)) {
             if (pack != null && pack.offers()) {
                 pack.send(player);
