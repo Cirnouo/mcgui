@@ -1,5 +1,6 @@
 package ai.resourcepack.ui.framework.pack;
 
+import ai.resourcepack.ui.framework.net.ClientVersion;
 import ai.resourcepack.ui.chat.Messages;
 import ai.resourcepack.common.host.PackUploader;
 import ai.resourcepack.ui.framework.Settings;
@@ -275,9 +276,10 @@ public final class ResourcePack implements AutoCloseable {
         return settings.packPublicUrl.isBlank() ? "http://127.0.0.1:" + settings.packPort + "/pack.zip" : settings.packPublicUrl;
     }
 
+    /** Sends [player] the pack, unless their game is too old for it ({@link ClientVersion#loadsPack}). */
     public void send(Player player) {
         String url = url();
-        if (url == null) return;
+        if (url == null || !ClientVersion.loadsPack(player)) return;
         // The sha1 in the query defeats any cache between the client and the server.
         String sep = url.contains("?") ? "&" : "?";
         // Added beside any other plugin's pack, never in place of it. Bukkit's call, which both servers have.
