@@ -154,6 +154,7 @@ update:
 # ======================================================================
 players:
   bedrock: "Screens work in Minecraft Java Edition only: Bedrock Edition cannot load the resource pack they are drawn with."
+  game-too-old: "Screens need Minecraft 1.21.11 or newer."
   pack-not-loaded: "You have not loaded the resource pack that screens need."
   pack-offered-again: "You have not loaded the resource pack that screens need. It has been offered to you again."
   pack-failed: "Your game could not load the resource pack of this server, which screens need."

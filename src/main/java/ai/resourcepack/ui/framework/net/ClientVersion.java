@@ -1,5 +1,6 @@
 package ai.resourcepack.ui.framework.net;
 
+import ai.resourcepack.ui.framework.pack.Shaders;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
@@ -17,6 +18,19 @@ public final class ClientVersion {
     private static boolean probed;
 
     private ClientVersion() {}
+
+    /**
+     * Whether [player]'s game is one the pack is written for: Minecraft 1.21.11 or newer. An older one (ViaBackwards
+     * lets them in) cannot compile the pack's shaders, and answers a pack it cannot load by dropping every pack the
+     * server sent it, other plugins' included.
+     */
+    public static boolean loadsPack(Player player) {
+        return loadsPack(protocol(player));
+    }
+
+    static boolean loadsPack(int protocol) {
+        return protocol <= 0 || protocol >= Shaders.Dialect.values()[0].protocol;
+    }
 
     public static int protocol(Player player) {
         if (!probed) {
