@@ -72,6 +72,30 @@ class PackServerTest {
         assertArrayEquals(second, ask(port, "GET /pack.zip HTTP/1.1\r\n\r\n")[1]);
     }
 
+    /** A public-url written as the address alone, as RP Engine's is: a game then asks for no file at all. */
+    @Test
+    void theAddressAloneIsThePackToo() throws IOException {
+        byte[] zip = new byte[70_000];
+        new Random(5).nextBytes(zip);
+        server = new PackServer("127.0.0.1", 0, () -> zip);
+        int port = server.port();
+
+        assertArrayEquals(zip, ask(port, "GET / HTTP/1.1\r\n\r\n")[1]);
+        assertArrayEquals(zip, ask(port, "GET /?v=2 HTTP/1.1\r\n\r\n")[1]);
+        // What Java's own client, which the game downloads with, sends for http://host:port?v=2.
+        assertArrayEquals(zip, ask(port, "GET ?v=2 HTTP/1.1\r\n\r\n")[1]);
+        assertTrue(head(port, "GET /packs HTTP/1.1\r\n\r\n")[0].startsWith("HTTP/1.1 404"));
+
+        // The way the game does it.
+        for (String link : new String[]{"http://127.0.0.1:" + port + "?v=2", "http://127.0.0.1:" + port + "/?v=2",
+                "http://127.0.0.1:" + port + "/pack.zip?v=2"}) {
+            java.net.HttpURLConnection connection = (java.net.HttpURLConnection) java.net.URI.create(link).toURL().openConnection();
+            try (java.io.InputStream in = connection.getInputStream()) {
+                assertArrayEquals(zip, in.readAllBytes(), link);
+            }
+        }
+    }
+
     @Test
     void connectionsThatSendNothingDoNotBlockADownload() throws IOException {
         byte[] zip = "a pack".getBytes(StandardCharsets.US_ASCII);

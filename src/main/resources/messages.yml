@@ -250,6 +250,7 @@ console:
   external-url: "resource-pack.mode is external: players are sent {url}"
   external-merge: "resource-pack.mode is external with no public-url: merge plugins/MCGUI/{folder} (or pack.zip) into another plugin's pack, which players must load for pages to open"
   folder-not-ours: "plugins/MCGUI/{folder} is not the pack MC GUI unpacks, so it was left as it is"
+  pack-not-downloaded: "{player}'s game could not download the resource pack from {url} ({status}), so screens will not open for them. Check that players can reach that address: when this server serves the pack, resource-pack.public-url must be this server's public address and its port must be open. Said at most every ten minutes."
   merged-pack-failed: "{player}'s game could not load a resource pack this server sent ({status}), so screens will not open for them. With MC GUI merged into another plugin's pack, see what MC GUI said about that pack at startup; the reason the game gives is in the player's own latest.log."
   join-order-waits: "Another plugin sent {player} a resource pack just after MC GUI did. From the next join on, MC GUI waits up to three seconds for that pack and sends its own after it, so players get one loading screen."
   join-order-back: "No other plugin has sent a resource pack at join for a while, so MC GUI sends its own at once again."

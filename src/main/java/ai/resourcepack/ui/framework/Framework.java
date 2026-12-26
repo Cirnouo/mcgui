@@ -631,6 +631,8 @@ public final class Framework implements UIFramework, Listener {
                 // that broke pack.mcmeta or a shader ends here, for every player.
                 if (pack.mergedElsewhere()) {
                     plugin.getLogger().warning(Messages.console("merged-pack-failed", "player", e.getPlayer().getName(), "status", e.getStatus()));
+                } else if (e.getStatus() != PlayerResourcePackStatusEvent.Status.FAILED_RELOAD) {
+                    downloadFailed(e.getPlayer(), e.getStatus());
                 }
             }
             // Merged elsewhere, a discarded pack is usually the other plugin's being sent again, not ours going.
@@ -644,6 +646,23 @@ public final class Framework implements UIFramework, Listener {
                 && e.getStatus() != PlayerResourcePackStatusEvent.Status.DISCARDED) pack.raised(id);
         // Their maps change meaning: send everything again in the right encoding.
         sender.reset(e.getPlayer().getUniqueId());
+    }
+
+    /** How often the console says a game could not download the pack: a wrong address fails for every player. */
+    private static final long DOWNLOAD_FAILURE_EVERY_MILLIS = 10 * 60_000L;
+
+    private final java.util.concurrent.atomic.AtomicLong downloadFailureSaid = new java.util.concurrent.atomic.AtomicLong();
+
+    /**
+     * [player]'s game could not download our pack. Only their game sees that, so without this a wrong public-url or
+     * a closed port leaves every player without the pack and the console silent.
+     */
+    private void downloadFailed(Player player, PlayerResourcePackStatusEvent.Status status) {
+        String link = pack.link();
+        long now = System.currentTimeMillis();
+        long said = downloadFailureSaid.get();
+        if (link == null || said != 0 && now - said < DOWNLOAD_FAILURE_EVERY_MILLIS || !downloadFailureSaid.compareAndSet(said, now)) return;
+        plugin.getLogger().warning(Messages.console("pack-not-downloaded", "player", player.getName(), "url", link, "status", status));
     }
 
     /**

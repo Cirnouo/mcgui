@@ -26,6 +26,9 @@ import java.util.function.Supplier;
 /**
  * Serves the pack over HTTP from the server itself, at {@code /pack.zip}, when
  * {@code resource-pack.mode} is {@code serve} or an upload to the pack host failed.
+ * The address alone ({@code http://host:port}) gets the pack too: that is what a
+ * {@code public-url} written without the file name asks for, and it used to be a
+ * 404 that left every player without the pack and the console with nothing to say.
  *
  * <p>A small HTTP/1.1 server of its own, one GET or HEAD per connection, and
  * bounded at every step, because anybody on the internet can reach it. It was
@@ -215,7 +218,7 @@ final class PackServer implements AutoCloseable {
             }
             byte[] zip = pack.get();
             // Only one file exists; anything else is a probe.
-            if (zip == null || !PATH.equals(pathOf(request[1]))) {
+            if (zip == null || !namesPack(request[1])) {
                 status(out, "404 Not Found");
                 return;
             }
@@ -233,6 +236,15 @@ final class PackServer implements AutoCloseable {
         } finally {
             finish(connection);
         }
+    }
+
+    /**
+     * Whether a request asks for the pack: {@code /pack.zip}, or no path at all. A game sent
+     * {@code http://host:port?v=...} asks for {@code ?v=...}, with not even a slash.
+     */
+    static boolean namesPack(String target) {
+        String path = pathOf(target);
+        return PATH.equals(path) || "/".equals(path) || "".equals(path);
     }
 
     private static String pathOf(String target) {

@@ -212,6 +212,7 @@ resource-pack:
   port: 25602
   # serve and external: the URL players download the pack from. Blank (serve) means
   # http://127.0.0.1:<port>/pack.zip, which only works for a player on the same machine.
+  # serve: http://<this server's public address>:<port>/pack.zip, or the same without /pack.zip.
   public-url: ""
   required: false
   prompt: "This server's screens need a small resource pack for full colour."
