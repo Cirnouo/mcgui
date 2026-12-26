@@ -276,6 +276,11 @@ public final class ResourcePack implements AutoCloseable {
         return settings.packPublicUrl.isBlank() ? "http://127.0.0.1:" + settings.packPort + "/pack.zip" : settings.packPublicUrl;
     }
 
+    /** The link players are sent, for the console; null when they are sent none. */
+    public String link() {
+        return url();
+    }
+
     /** Sends [player] the pack, unless their game is too old for it ({@link ClientVersion#loadsPack}). */
     public void send(Player player) {
         String url = url();
